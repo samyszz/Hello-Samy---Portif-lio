@@ -330,7 +330,7 @@ const tr = (delay = 0, duration = 1) => ({ transition: { duration, ease: EASE, d
 
 /* ---------- sobre ---------- */
 function Sobre({ t, lang }) {
-  const nums = [[projetos.length, t.numeros[0][1]], [3, t.numeros[1][1]], [5, t.numeros[2][1]]];
+  const nums = [[projetos.length, t.numeros[0][1]], [2, t.numeros[1][1]], [5, t.numeros[2][1]]];
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const fotoY = useTransform(scrollYProgress, [0, 1], [60, -60]);

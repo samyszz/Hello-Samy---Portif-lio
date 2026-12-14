@@ -17,7 +17,7 @@ export const textos = {
     agora: 'Agora',
     agoraTxt: 'Estagiária de informática na Prodesp, com scripts, testes e análise de dados.',
     proximo: 'Antes',
-    proximoTxt: 'Suporte técnico na iCelera, onde criei 3 sistemas internos.',
+    proximoTxt: 'Suporte técnico na iCelera, onde criei 2 sistemas internos.',
     rolar: 'role para descobrir',
     frase: 'Gosto de entender o problema de perto antes de escrever a primeira linha de código, e de ver a solução funcionando na mão de quem precisa.',
     projetosRotulo: 'trabalhos selecionados',
@@ -27,7 +27,7 @@ export const textos = {
     sobreTitulo: 'sobre mim',
     sobre: [
       'Comecei no técnico da ETEC de Heliópolis e hoje curso Análise e Desenvolvimento de Sistemas na Fatec Ipiranga. Gosto de projetos com impacto social: já fiz plataformas para imigrantes, para mães e para crianças com deficiência.',
-      'No estágio de suporte da iCelera, vi de perto onde o time perdia tempo e transformei isso em sistemas: um emissor de certificados com assinatura digital, um manual de suporte com assistente de IA e uma galeria de utilidades. Agora sigo na Prodesp, com scripts, testes e análise de dados.',
+      'No estágio de suporte da iCelera, vi de perto onde o time perdia tempo e transformei isso em sistemas: um emissor de certificados com assinatura digital e um manual de suporte com assistente de IA. Agora sigo na Prodesp, com scripts, testes e análise de dados.',
     ],
     numeros: [
       ['14', 'projetos publicados'],
@@ -72,7 +72,7 @@ export const textos = {
     agora: 'Now',
     agoraTxt: 'IT intern at Prodesp, working with scripts, testing and data analysis.',
     proximo: 'Before',
-    proximoTxt: 'Technical support at iCelera, where I built 3 internal tools.',
+    proximoTxt: 'Technical support at iCelera, where I built 2 internal tools.',
     rolar: 'scroll to explore',
     frase: 'I like to understand the problem up close before writing the first line of code, and to see the solution working in the hands of the people who need it.',
     projetosRotulo: 'selected work',
@@ -82,7 +82,7 @@ export const textos = {
     sobreTitulo: 'about me',
     sobre: [
       'I started in a technical high-school program at ETEC Heliópolis and now study Systems Analysis and Development at Fatec Ipiranga. I love social-impact work: I’ve built platforms for immigrants, for mothers and for children with disabilities.',
-      'As a support intern at iCelera I saw where the team lost time and turned it into software: a certificate issuer with digital signatures, a support manual with an AI assistant, and a utilities hub. Now I’m at Prodesp, working with scripts, testing and data analysis.',
+      'As a support intern at iCelera I saw where the team lost time and turned it into software: a certificate issuer with digital signatures and a support manual with an AI assistant. Now I’m at Prodesp, working with scripts, testing and data analysis.',
     ],
     numeros: [
       ['14', 'shipped projects'],
