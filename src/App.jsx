@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   motion, AnimatePresence, LayoutGroup, MotionConfig,
-  useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate, useInView, animate,
+  useScroll, useTransform, useSpring, useMotionValue, useInView, animate,
 } from 'motion/react';
 import Lenis from 'lenis';
 import { textos } from './textos.js';
@@ -41,7 +41,7 @@ let lenis = null;
 function useRolagemSuave() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    lenis = new Lenis({ duration: 1.25, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
+    lenis = new Lenis({ duration: 1, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
     let id;
     const raf = (t) => { lenis?.raf(t); id = requestAnimationFrame(raf); };
     id = requestAnimationFrame(raf);
@@ -92,18 +92,7 @@ function Cursor() {
 
 /* ---------- fundo: luz em movimento + granulado ---------- */
 function Atmosfera() {
-  const { scrollYProgress } = useScroll();
-  const y1 = useTransform(scrollYProgress, [0, 1], ['0vh', '-60vh']);
-  const y2 = useTransform(scrollYProgress, [0, 1], ['0vh', '40vh']);
-  return (
-    <div className="atmosfera" aria-hidden="true">
-      <motion.div className="luz l1" style={{ y: y1 }} />
-      <motion.div className="luz l2" style={{ y: y2 }} />
-      <motion.div className="luz l3" style={{ y: y1 }} />
-      <div className="luz l4" />
-      <div className="grao" />
-    </div>
-  );
+  return <div className="atmosfera" aria-hidden="true"><div className="grao" /></div>;
 }
 
 /* ---------- botão magnético ---------- */
@@ -130,14 +119,14 @@ function Magnetico({ as = 'a', className = '', children, forca = 0.3, ...props }
 /* ---------- texto que aparece palavra por palavra ---------- */
 function Palavras({ texto, atraso = 0, className = '', aoVer = false }) {
   const partes = texto.split(' ');
-  const anim = { y: '0%', opacity: 1, filter: 'blur(0px)' };
+  const anim = { y: '0%', opacity: 1 };
   return (
     <span className={className}>
       {partes.map((p, i) => (
         <span key={i}>
           <span className="palavra-mascara">
             <motion.span className="palavra"
-              initial={{ y: '105%', opacity: 0, filter: 'blur(8px)' }}
+              initial={{ y: '105%', opacity: 0 }}
               {...(aoVer ? { whileInView: anim, viewport: { once: true, margin: '-60px' } } : { animate: anim })}
               transition={{ duration: 1.1, ease: EASE, delay: atraso + i * 0.06 }}>
               {p}
@@ -155,7 +144,7 @@ function Abertura({ aoTerminar }) {
     <motion.div className="abertura" initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.9, ease: EASE } }}>
       <motion.div className="abertura-luz" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.2, ease: EASE }} />
       <motion.img src="./img/logodarkmode.png" alt="" width="96" height="96"
-        initial={{ scale: 0.7, opacity: 0, filter: 'blur(10px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
+        initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 1, ease: EASE }}
         onAnimationComplete={() => setTimeout(aoTerminar, 350)} />
     </motion.div>
@@ -322,8 +311,8 @@ function Contador({ valor }) {
 }
 
 const aparece = {
-  initial: { opacity: 0, y: 40, filter: 'blur(6px)' },
-  whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  initial: { opacity: 0, y: 30 },
+  whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: '-80px' },
 };
 const tr = (delay = 0, duration = 1) => ({ transition: { duration, ease: EASE, delay } });
@@ -390,28 +379,14 @@ function Tela({ p, src, layoutId }) {
 }
 
 function CardProjeto({ p, lang, t, abrir, grande }) {
-  const ref = useRef(null);
-  const rx = useSpring(0, { stiffness: 150, damping: 18 });
-  const ry = useSpring(0, { stiffness: 150, damping: 18 });
-  const gx = useMotionValue(50);
-  const gy = useMotionValue(50);
-  const brilho = useMotionTemplate`radial-gradient(480px circle at ${gx}% ${gy}%, rgba(255,255,255,.5), transparent 45%)`;
   return (
-    <motion.article layout className={`card ${grande ? 'card-g' : ''}`}
-      initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}
-      exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.3 } }}
-      transition={{ duration: 0.9, ease: EASE }}
-      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
-      onPointerMove={(e) => {
-        const r = ref.current.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width; const py = (e.clientY - r.top) / r.height;
-        ry.set((px - 0.5) * 6); rx.set((0.5 - py) * 6); gx.set(px * 100); gy.set(py * 100);
-      }}
-      onPointerLeave={() => { rx.set(0); ry.set(0); }}>
-      <button ref={ref} className="card-btn" onClick={() => abrir(p)} aria-label={`${t.detalhes}: ${p.nome}`} data-cursor="ver">
+    <motion.article layout="position" className={`card ${grande ? 'card-g' : ''}`}
+      initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}
+      exit={{ opacity: 0, transition: { duration: 0.25 } }}
+      transition={{ duration: 0.8, ease: EASE }}>
+      <button className="card-btn" onClick={() => abrir(p)} aria-label={`${t.detalhes}: ${p.nome}`} data-cursor="ver">
         <div className={`capa c-${p.cor}`}>
           <Tela p={p} src={p.prints?.[0]} layoutId={`tela-${p.id}`} />
-          <motion.div className="glare" style={{ background: brilho }} />
         </div>
         <div className="card-txt">
           <div className="card-topo">
@@ -448,8 +423,8 @@ function Galeria({ p, t }) {
         ) : (
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div key={atual} className="slide"
-              initial={{ x: dir * 80, opacity: 0, filter: 'blur(8px)' }} animate={{ x: 0, opacity: 1, filter: 'blur(0px)' }}
-              exit={{ x: dir * -80, opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 0.6, ease: EASE }}
+              initial={{ x: dir * 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
+              exit={{ x: dir * -80, opacity: 0 }} transition={{ duration: 0.6, ease: EASE }}
               drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.2}
               onDragEnd={(_, i) => { if (i.offset.x < -60) ir(atual + 1, 1); if (i.offset.x > 60) ir(atual - 1, -1); }}>
               <Tela p={p} src={telas[atual]} />
