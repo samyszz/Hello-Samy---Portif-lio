@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   motion, AnimatePresence, LayoutGroup, MotionConfig,
-  useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate, useInView, animate,
+  useScroll, useTransform, useSpring, useMotionValue, useInView, animate,
 } from 'motion/react';
 import Lenis from 'lenis';
 import { textos } from './textos.js';
@@ -41,7 +41,7 @@ let lenis = null;
 function useRolagemSuave() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    lenis = new Lenis({ duration: 1.25, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
+    lenis = new Lenis({ duration: 1, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
     let id;
     const raf = (t) => { lenis?.raf(t); id = requestAnimationFrame(raf); };
     id = requestAnimationFrame(raf);
@@ -92,18 +92,14 @@ function Cursor() {
 
 /* ---------- fundo: luz em movimento + granulado ---------- */
 function Atmosfera() {
+  return <div className="atmosfera" aria-hidden="true"><div className="grao" /></div>;
+}
+
+/* ---------- barra de progresso da leitura ---------- */
+function Progresso() {
   const { scrollYProgress } = useScroll();
-  const y1 = useTransform(scrollYProgress, [0, 1], ['0vh', '-60vh']);
-  const y2 = useTransform(scrollYProgress, [0, 1], ['0vh', '40vh']);
-  return (
-    <div className="atmosfera" aria-hidden="true">
-      <motion.div className="luz l1" style={{ y: y1 }} />
-      <motion.div className="luz l2" style={{ y: y2 }} />
-      <motion.div className="luz l3" style={{ y: y1 }} />
-      <div className="luz l4" />
-      <div className="grao" />
-    </div>
-  );
+  const x = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+  return <motion.div className="progresso" style={{ scaleX: x }} aria-hidden="true" />;
 }
 
 /* ---------- botão magnético ---------- */
@@ -130,14 +126,14 @@ function Magnetico({ as = 'a', className = '', children, forca = 0.3, ...props }
 /* ---------- texto que aparece palavra por palavra ---------- */
 function Palavras({ texto, atraso = 0, className = '', aoVer = false }) {
   const partes = texto.split(' ');
-  const anim = { y: '0%', opacity: 1, filter: 'blur(0px)' };
+  const anim = { y: '0%', opacity: 1 };
   return (
     <span className={className}>
       {partes.map((p, i) => (
         <span key={i}>
           <span className="palavra-mascara">
             <motion.span className="palavra"
-              initial={{ y: '105%', opacity: 0, filter: 'blur(8px)' }}
+              initial={{ y: '105%', opacity: 0 }}
               {...(aoVer ? { whileInView: anim, viewport: { once: true, margin: '-60px' } } : { animate: anim })}
               transition={{ duration: 1.1, ease: EASE, delay: atraso + i * 0.06 }}>
               {p}
@@ -155,7 +151,7 @@ function Abertura({ aoTerminar }) {
     <motion.div className="abertura" initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.9, ease: EASE } }}>
       <motion.div className="abertura-luz" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.2, ease: EASE }} />
       <motion.img src="./img/logodarkmode.png" alt="" width="96" height="96"
-        initial={{ scale: 0.7, opacity: 0, filter: 'blur(10px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
+        initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 1, ease: EASE }}
         onAnimationComplete={() => setTimeout(aoTerminar, 350)} />
     </motion.div>
@@ -173,6 +169,12 @@ function Header({ t, lang, setLang, tema, setTema }) {
   }), [scrollY, aberto]);
   const fechar = () => setAberto(false);
   const links = [['#sobre', t.nav.sobre], ['#projetos', t.nav.projetos], ['#experiencia', t.nav.experiencia], ['#contato', t.nav.contato]];
+  const [ativa, setAtiva] = useState('');
+  useEffect(() => {
+    const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setAtiva('#' + e.target.id); }), { rootMargin: '-45% 0px -50% 0px' });
+    ['inicio', 'sobre', 'projetos', 'experiencia', 'contato'].forEach((id) => { const el = document.getElementById(id); if (el) obs.observe(el); });
+    return () => obs.disconnect();
+  }, []);
   return (
     <motion.header className="topo vidro" initial={{ y: -100, opacity: 0 }} animate={{ y: escondido ? -110 : 0, opacity: 1 }} transition={{ duration: 0.7, ease: EASE }}>
       <a href="#inicio" className="marca" onClick={fechar} aria-label="Hello, Samy">
@@ -180,7 +182,10 @@ function Header({ t, lang, setLang, tema, setTema }) {
       </a>
       <nav className={aberto ? 'aberto' : ''} aria-label="Principal">
         {links.map(([h, l]) => (
-          <a key={h} href={h} onClick={fechar}><span className="rola-txt" data-texto={l}><span>{l}</span></span></a>
+          <a key={h} href={h} onClick={fechar} aria-current={ativa === h ? 'true' : undefined}>
+            {ativa === h && <motion.span layoutId="nav-ativo" className="nav-ativo" transition={SUAVE} />}
+            <span className="rola-txt" data-texto={l}><span>{l}</span></span>
+          </a>
         ))}
       </nav>
       <div className="acoes">
@@ -277,19 +282,6 @@ function Hero({ t, pronto }) {
   );
 }
 
-/* ---------- faixa com as tecnologias passando ---------- */
-function Faixa() {
-  const itens = ['React', 'Angular', 'Spring Boot', 'Node.js', 'TypeScript', 'React Native', 'PostgreSQL', 'Firebase', 'Cloudflare Workers', 'n8n'];
-  const linha = [...itens, ...itens];
-  return (
-    <div className="faixa-tec" aria-hidden="true">
-      <motion.div className="faixa-trilho" animate={{ x: ['0%', '-50%'] }} transition={{ duration: 42, ease: 'linear', repeat: Infinity }}>
-        {linha.map((s, i) => <span key={i}>{s}<svg viewBox="0 0 20 20"><path d="M10 0C11 6 14 9 20 10 14 11 11 14 10 20 9 14 6 11 0 10 6 9 9 6 10 0Z" /></svg></span>)}
-      </motion.div>
-    </div>
-  );
-}
-
 /* ---------- texto que se revela com a rolagem ---------- */
 function Revelar({ texto }) {
   const ref = useRef(null);
@@ -322,15 +314,15 @@ function Contador({ valor }) {
 }
 
 const aparece = {
-  initial: { opacity: 0, y: 40, filter: 'blur(6px)' },
-  whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  initial: { opacity: 0, y: 30 },
+  whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: '-80px' },
 };
 const tr = (delay = 0, duration = 1) => ({ transition: { duration, ease: EASE, delay } });
 
 /* ---------- sobre ---------- */
 function Sobre({ t, lang }) {
-  const nums = [[projetos.length, t.numeros[0][1]], [3, t.numeros[1][1]], [5, t.numeros[2][1]]];
+  const nums = [[projetos.length, t.numeros[0][1]], [2, t.numeros[1][1]], [5, t.numeros[2][1]]];
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const fotoY = useTransform(scrollYProgress, [0, 1], [60, -60]);
@@ -340,8 +332,13 @@ function Sobre({ t, lang }) {
         <motion.p className="rotulo" {...aparece} {...tr()}>{t.sobreTitulo}</motion.p>
         <Revelar texto={t.frase} />
         <div className="sobre-grade">
-          <motion.figure className="foto" style={{ y: fotoY }} {...aparece} {...tr(0, 1.2)}>
-            <div className="foto-moldura"><img src="./img/samy.jpg" alt="Samyra Alves" width="440" height="454" loading="lazy" /></div>
+          <motion.figure className="foto" style={{ y: fotoY }}>
+            <motion.div className="foto-moldura" data-cursor="foto"
+              initial={{ clipPath: 'inset(100% 0% 0% 0%)' }} whileInView={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+              viewport={{ once: true, margin: '-80px' }} transition={{ duration: 1.4, ease: EASE }}>
+              <motion.img src="./img/samy.jpg" alt="Samyra Alves" width="440" height="454" loading="lazy"
+                initial={{ scale: 1.25 }} whileInView={{ scale: 1 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 1.8, ease: EASE }} />
+            </motion.div>
             <figcaption>Samyra Alves, São Paulo</figcaption>
           </motion.figure>
           <div className="sobre-txt">
@@ -360,7 +357,12 @@ function Sobre({ t, lang }) {
           {skills.map((g, i) => (
             <motion.div key={g.grupo.pt} className={`skill vidro c-${g.cor}`} {...aparece} {...tr(i * 0.08)}>
               <h4>{g.grupo[lang]}</h4>
-              <ul>{g.itens.map((s) => <li key={s}>{s}</li>)}</ul>
+              <motion.ul initial="o" whileInView="v" viewport={{ once: true, margin: '-60px' }}
+                variants={{ v: { transition: { staggerChildren: 0.05, delayChildren: 0.25 + i * 0.08 } } }}>
+                {g.itens.map((s) => (
+                  <motion.li key={s} variants={{ o: { opacity: 0, x: -10 }, v: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE } } }}>{s}</motion.li>
+                ))}
+              </motion.ul>
             </motion.div>
           ))}
         </div>
@@ -389,29 +391,16 @@ function Tela({ p, src, layoutId }) {
   );
 }
 
-function CardProjeto({ p, lang, t, abrir, grande }) {
-  const ref = useRef(null);
-  const rx = useSpring(0, { stiffness: 150, damping: 18 });
-  const ry = useSpring(0, { stiffness: 150, damping: 18 });
-  const gx = useMotionValue(50);
-  const gy = useMotionValue(50);
-  const brilho = useMotionTemplate`radial-gradient(480px circle at ${gx}% ${gy}%, rgba(255,255,255,.5), transparent 45%)`;
+function CardProjeto({ p, lang, t, abrir, grande, i = 0 }) {
   return (
-    <motion.article layout className={`card ${grande ? 'card-g' : ''}`}
-      initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}
-      exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.3 } }}
-      transition={{ duration: 0.9, ease: EASE }}
-      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
-      onPointerMove={(e) => {
-        const r = ref.current.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width; const py = (e.clientY - r.top) / r.height;
-        ry.set((px - 0.5) * 6); rx.set((0.5 - py) * 6); gx.set(px * 100); gy.set(py * 100);
-      }}
-      onPointerLeave={() => { rx.set(0); ry.set(0); }}>
-      <button ref={ref} className="card-btn" onClick={() => abrir(p)} aria-label={`${t.detalhes}: ${p.nome}`} data-cursor="ver">
+    <motion.article layout="position" className={`card ${grande ? 'card-g' : ''}`}
+      initial={{ opacity: 0, y: 60, scale: 0.96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, margin: '-40px' }}
+      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.25 } }}
+      transition={{ duration: 0.9, ease: EASE, delay: (i % 3) * 0.1 }}>
+      <button className="card-btn" onClick={() => abrir(p)} aria-label={`${t.detalhes}: ${p.nome}`} data-cursor="ver">
         <div className={`capa c-${p.cor}`}>
           <Tela p={p} src={p.prints?.[0]} layoutId={`tela-${p.id}`} />
-          <motion.div className="glare" style={{ background: brilho }} />
+          <span className="ver-projeto">{t.detalhes} <Icon n="seta" size={15} /></span>
         </div>
         <div className="card-txt">
           <div className="card-topo">
@@ -448,8 +437,8 @@ function Galeria({ p, t }) {
         ) : (
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div key={atual} className="slide"
-              initial={{ x: dir * 80, opacity: 0, filter: 'blur(8px)' }} animate={{ x: 0, opacity: 1, filter: 'blur(0px)' }}
-              exit={{ x: dir * -80, opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 0.6, ease: EASE }}
+              initial={{ x: dir * 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
+              exit={{ x: dir * -80, opacity: 0 }} transition={{ duration: 0.6, ease: EASE }}
               drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.2}
               onDragEnd={(_, i) => { if (i.offset.x < -60) ir(atual + 1, 1); if (i.offset.x > 60) ir(atual - 1, -1); }}>
               <Tela p={p} src={telas[atual]} />
@@ -557,13 +546,13 @@ function Projetos({ t, lang }) {
           {destaques.length > 0 && (
             <motion.div layout className="grade-g">
               <AnimatePresence mode="popLayout">
-                {destaques.map((p) => <CardProjeto key={p.id} p={p} lang={lang} t={t} abrir={setAberto} grande />)}
+                {destaques.map((p, i) => <CardProjeto key={p.id} i={i} p={p} lang={lang} t={t} abrir={setAberto} grande />)}
               </AnimatePresence>
             </motion.div>
           )}
           <motion.div layout className="grade">
             <AnimatePresence mode="popLayout">
-              {resto.map((p) => <CardProjeto key={p.id} p={p} lang={lang} t={t} abrir={setAberto} />)}
+              {resto.map((p, i) => <CardProjeto key={p.id} i={i} p={p} lang={lang} t={t} abrir={setAberto} />)}
             </AnimatePresence>
           </motion.div>
           <Modal p={aberto} lang={lang} t={t} fechar={fechar} />
@@ -596,7 +585,7 @@ function Trajetoria({ t, lang }) {
         <div className="traj-grade">
           <Linha>
             {experiencias.map((e) => (
-              <motion.li key={e.lugar} className={e.atual ? 'atual' : ''} {...aparece} {...tr()}>
+              <motion.li key={e.lugar} className={e.atual ? 'atual' : ''} initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.9, ease: EASE }}>
                 <p className="quando">{e.quando[lang]}{e.atual && <span className="agora"><i />{t.agora}</span>}</p>
                 <h3>{e.lugar}</h3>
                 <p className="cargo">{e.cargo[lang]}</p>
@@ -624,15 +613,18 @@ function Trajetoria({ t, lang }) {
         </div>
 
         <motion.h3 className="sub-titulo" {...aparece} {...tr()}>{t.processoTitulo}</motion.h3>
+        <div className="processo-wrap">
+        <motion.span className="processo-linha" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 1.6, ease: EASE, delay: 0.2 }} />
         <ol className="processo">
           {processo.map((p, i) => (
-            <motion.li key={p.pt} className="vidro" {...aparece} {...tr(i * 0.08, 0.9)}>
-              <span className="passo">{i + 1}</span>
+            <motion.li key={p.pt} className="vidro" {...aparece} {...tr(0.2 + i * 0.12, 0.9)} whileHover={{ y: -8 }}>
+              <motion.span className="passo" initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.4 + i * 0.12 }}>{i + 1}</motion.span>
               <h4>{p[lang]}</h4>
               <p>{p.d[lang]}</p>
             </motion.li>
           ))}
         </ol>
+        </div>
       </div>
     </section>
   );
@@ -649,7 +641,17 @@ function Contato({ t }) {
     <footer id="contato" className="contato secao">
       <div className="miolo">
         <motion.p className="rotulo" {...aparece} {...tr()}>{t.contatoRotulo}</motion.p>
-        <h2 className="contato-titulo"><Palavras texto={t.contatoTitulo} aoVer /></h2>
+        <div className="contato-topo">
+          <h2 className="contato-titulo"><Palavras texto={t.contatoTitulo} aoVer /></h2>
+          <motion.a href={`mailto:${contato.email}`} className="selo-giro" aria-label={contato.email}
+            initial={{ scale: 0, rotate: -90 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true }} transition={{ type: 'spring', stiffness: 140, damping: 14, delay: 0.4 }}>
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs><path id="circulo" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+              <text><textPath href="#circulo" textLength="486" lengthAdjust="spacing">{t.selo}</textPath></text>
+            </svg>
+            <img src="./img/logodarkmode.png" alt="" width="70" height="70" />
+          </motion.a>
+        </div>
         <motion.p className="contato-sub" {...aparece} {...tr()}>{t.contatoSub}</motion.p>
         <motion.div className="email" {...aparece} {...tr(0.1)}>
           <Magnetico className="btn escuro grande-btn" href={`mailto:${contato.email}`} forca={0.12}>
@@ -697,11 +699,11 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <Atmosfera />
       <Cursor />
+      <Progresso />
       <AnimatePresence>{!pronto && <Abertura key="ab" aoTerminar={() => setPronto(true)} />}</AnimatePresence>
       <Header t={t} lang={lang} setLang={setLang} tema={tema} setTema={setTema} />
       <main>
         <Hero t={t} pronto={pronto} />
-        <Faixa />
         <Sobre t={t} lang={lang} />
         <Projetos t={t} lang={lang} />
         <Trajetoria t={t} lang={lang} />

@@ -168,25 +168,6 @@ export const projetos = [
     links: [],
   },
   {
-    id: 'galeria-suporte',
-    prints: ['galeria-suporte-1.jpg', 'galeria-suporte-2.jpg', 'galeria-suporte-3.jpg'],
-    nome: 'Galeria do Suporte',
-    cat: 'trabalho',
-    cor: 'lilac',
-    ano: '2026',
-    papel: { pt: 'Feito no estágio na iCelera', en: 'Built during my iCelera internship' },
-    resumo: {
-      pt: 'Página que reúne tudo o que o suporte usa no dia a dia: slides de treinamento, sistemas internos e acessos rápidos.',
-      en: 'One page with everything the support team uses daily: training slides, internal tools and quick links.',
-    },
-    detalhes: {
-      pt: ['Slider com as capas dos slides de treinamento.', 'Prévias dos sistemas do suporte e blocos de acesso rápido.'],
-      en: ['Slider with training deck covers.', 'Previews of the support tools and quick-access blocks.'],
-    },
-    stack: ['HTML', 'CSS', 'JavaScript'],
-    links: [],
-  },
-  {
     id: 'marina-advocacia',
     prints: ['marina-advocacia-1.jpg', 'marina-advocacia-2.jpg', 'marina-advocacia-3.jpg'],
     nome: 'Marina Alves Advocacia',
@@ -351,8 +332,8 @@ export const experiencias = [
     cargo: { pt: 'Estagiária de suporte técnico', en: 'Technical support intern' },
     lugar: 'iCelera',
     texto: {
-      pt: 'Atendo clientes do software iCelera Nano, preparo treinamentos (montagem 10-20, touca de EEG, polissonografia e Apneia Care) e criei três sistemas internos para o time: emissão de certificados, manual de suporte e galeria de utilidades.',
-      en: 'Support customers of the iCelera Nano software, prepare training sessions for EEG and sleep-study equipment, and built three internal tools for the team: certificate issuing, a support manual and a utilities hub.',
+      pt: 'Atendo clientes do software iCelera Nano, preparo treinamentos (montagem 10-20, touca de EEG, polissonografia e Apneia Care) e criei dois sistemas internos para o time: emissão de certificados e manual de suporte.',
+      en: 'Support customers of the iCelera Nano software, prepare training sessions for EEG and sleep-study equipment, and built two internal tools for the team: certificate issuing and a support manual.',
     },
   },
   {
