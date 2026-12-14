@@ -24,6 +24,7 @@ export const textos = {
     expRotulo: 'trajetória',
     contatoRotulo: 'contato',
     tela: 'Tela',
+    selo: 'vamos conversar • hello, samy • ',
     sobreTitulo: 'sobre mim',
     sobre: [
       'Comecei no técnico da ETEC de Heliópolis e hoje curso Análise e Desenvolvimento de Sistemas na Fatec Ipiranga. Gosto de projetos com impacto social: já fiz plataformas para imigrantes, para mães e para crianças com deficiência.',
@@ -39,7 +40,7 @@ export const textos = {
     filtro: 'Filtrar projetos',
     outros: 'Outros projetos',
     nenhum: 'Nenhum projeto nesta categoria ainda.',
-    detalhes: 'Ver detalhes',
+    detalhes: 'Ver projeto',
     fechar: 'Fechar',
     oQueFiz: 'O que eu fiz',
     tecnologias: 'Tecnologias',
@@ -79,6 +80,7 @@ export const textos = {
     expRotulo: 'path so far',
     contatoRotulo: 'contact',
     tela: 'Screen',
+    selo: 'let’s talk • hello, samy • let’s talk • ',
     sobreTitulo: 'about me',
     sobre: [
       'I started in a technical high-school program at ETEC Heliópolis and now study Systems Analysis and Development at Fatec Ipiranga. I love social-impact work: I’ve built platforms for immigrants, for mothers and for children with disabilities.',
@@ -94,7 +96,7 @@ export const textos = {
     filtro: 'Filter projects',
     outros: 'More projects',
     nenhum: 'No projects in this category yet.',
-    detalhes: 'See details',
+    detalhes: 'View project',
     fechar: 'Close',
     oQueFiz: 'What I did',
     tecnologias: 'Tech',

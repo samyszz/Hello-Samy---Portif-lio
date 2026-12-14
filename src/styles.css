@@ -196,7 +196,8 @@ a:hover .rola-txt > span, a:hover .rola-txt::after { transform: translateY(-100%
 }
 
 /* ---------- faixa de tecnologias ---------- */
-.faixa-tec { position: relative; overflow: hidden; padding: 28px 0; border-block: 1px solid var(--linha); background: var(--vidro); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+/* faixa removida */
+.faixa-tec-x { position: relative; overflow: hidden; padding: 28px 0; border-block: 1px solid var(--linha); background: var(--vidro); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
 .faixa-trilho { display: flex; width: max-content; }
 .faixa-trilho span { display: inline-flex; align-items: center; gap: 36px; padding-right: 36px; font: 400 clamp(28px, 3.4vw, 44px)/1 var(--serif); color: var(--titulo); white-space: nowrap; }
 .faixa-trilho svg { width: 18px; height: 18px; fill: var(--amarelo); }
@@ -371,3 +372,27 @@ a:hover .rola-txt > span, a:hover .rola-txt::after { transform: translateY(-100%
 .redes { list-style: none; margin: 0; padding: 0; display: flex; gap: 28px; }
 .redes a { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 500; color: var(--titulo); }
 @media (max-width: 560px) { .grande-btn { font-size: 15px; padding-left: 22px; } .grande-btn .btn-seta { width: 46px; height: 46px; } }
+
+/* ---------- extras de animação ---------- */
+.progresso { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 70; transform-origin: 0 50%; background: linear-gradient(90deg, var(--ciano), var(--azul), var(--roxo), var(--coral)); }
+.topo nav a { position: relative; padding: 8px 14px; border-radius: 999px; }
+.topo nav { gap: 6px; }
+.nav-ativo { position: absolute; inset: 0; border-radius: 999px; background: rgba(57, 101, 239, .1); }
+[data-theme='dark'] .nav-ativo { background: rgba(170, 185, 255, .14); }
+.topo nav a > .rola-txt { position: relative; }
+.ver-projeto { position: absolute; z-index: 4; right: 14px; top: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--anil); color: #fff; font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(-8px) scale(.9); transition: opacity .4s, transform .5s cubic-bezier(.22, 1, .36, 1); }
+.card:hover .ver-projeto { opacity: 1; transform: none; }
+.processo-wrap { position: relative; }
+.processo-linha { position: absolute; left: 22px; right: 22px; top: 46px; height: 1px; background: linear-gradient(90deg, var(--azul), var(--roxo), var(--coral)); transform-origin: left; opacity: .5; }
+.processo li { position: relative; }
+.passo { background: var(--fundo); }
+@media (max-width: 1000px) { .processo-linha { display: none; } }
+.contato-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.selo-giro { position: relative; flex: none; width: 170px; height: 170px; display: grid; place-items: center; margin-top: 10px; }
+.selo-giro svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: gira 22s linear infinite; }
+.selo-giro text { font: 500 16px var(--sans); fill: var(--titulo); }
+.selo-giro img { width: 70px; height: 70px; border-radius: 50%; background: #fff; padding: 8px; box-shadow: var(--sombra); transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.selo-giro:hover img { transform: rotate(-14deg) scale(1.08); }
+.selo-giro:hover svg { animation-duration: 8s; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@media (max-width: 700px) { .selo-giro { width: 110px; height: 110px; } .selo-giro img { width: 48px; height: 48px; } .selo-giro text { font-size: 17px; } }
